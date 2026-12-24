@@ -20,8 +20,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-TELEGRAM_TOKEN = os.environ.get('BOT_TOKEN')
+TELEGRAM_TOKEN = os.environ.get('TELEGRAM_TOKEN') or os.environ.get('BOT_TOKEN')
 DEEPSEEK_API_KEY = os.environ.get('DEEPSEEK_API_KEY')
+
+if not TELEGRAM_TOKEN:
+    raise RuntimeError('TELEGRAM_TOKEN o BOT_TOKEN debe estar configurada')
+if not DEEPSEEK_API_KEY:
+    raise RuntimeError('DEEPSEEK_API_KEY debe estar configurada')
 NOTIF_KEY = os.environ.get('NOTIF_KEY', '')
 LICENSE_ADMIN_KEY = os.environ.get('LICENSE_ADMIN_KEY', '')  # clave del License Engine
 ADMIN_CHAT = int(os.environ.get('ADMIN_CHAT', '7579580673'))  # chat de Abigail
@@ -383,6 +388,7 @@ def on_text(m):
         if text.lower().startswith('start'):
             text = 'hola, quiero información'
 
+    log.info("Mensaje recibido en A2K; procesando respuesta.")
     bot.send_chat_action(chat_id, 'typing')
     _responder(m, ask_deepseek(chat_id, text))
 
@@ -410,6 +416,8 @@ def on_otros(m):
 
 def run_bot():
     log.info("Iniciando Bot A2K Systems v2.0 (Vendedor + Licencias)...")
+    bot.delete_webhook(drop_pending_updates=False)
+    log.info("Webhook desactivado; iniciando polling de Telegram")
     try:
         bot.delete_my_commands()
         log.info("Menú de comandos eliminado — bot 100% conversacional")
